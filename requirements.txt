@@ -1,0 +1,8 @@
+# Kafka Producer
+kafka-python==2.0.2
+
+# Spark (already in Docker container)
+# pyspark==3.5.1
+
+# HTTP requests for Loki push API
+requests==2.31.0

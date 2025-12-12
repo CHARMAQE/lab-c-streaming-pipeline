@@ -1,0 +1,118 @@
+version: "3.8"
+
+services:
+  # --------------------------------------------------------
+  # ZOOKEEPER
+  # --------------------------------------------------------
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - "22181:2181"
+
+  # --------------------------------------------------------
+  # KAFKA
+  # --------------------------------------------------------
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka_1
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_INTERNAL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+
+  # --------------------------------------------------------
+  # SPARK MASTER
+  # --------------------------------------------------------
+  spark-master:
+    build: ./spark
+    container_name: spark-master_1
+    user: root
+    entrypoint:
+      ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+    volumes:
+      - ./spark/apps:/opt/spark-apps
+      - ./spark/jars-extra:/opt/spark/jars-extra
+      - ./data:/data
+      - ./chk:/chk
+
+  # --------------------------------------------------------
+  # SPARK WORKER
+  # --------------------------------------------------------
+  spark-worker:
+    build: ./spark
+    container_name: spark-worker_1
+    user: root
+    depends_on:
+      - spark-master
+    entrypoint:
+      ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./spark/apps:/opt/spark-apps
+      - ./spark/jars-extra:/opt/spark/jars-extra
+      - ./data:/data
+      - ./chk:/chk
+
+  # --------------------------------------------------------
+  # SPARK SUBMIT CONTAINER
+  # --------------------------------------------------------
+  spark-submit:
+    build: ./spark
+    container_name: spark-submit
+    user: root
+    depends_on:
+      - spark-master
+      - spark-worker
+    entrypoint: ["/bin/bash"]
+    tty: true
+    working_dir: /opt/spark-apps
+    volumes:
+      - ./spark/apps:/opt/spark-apps
+      - ./spark/jars-extra:/opt/spark/jars-extra
+      - ./data:/data
+      - ./chk:/chk
+
+  # --------------------------------------------------------
+  # POSTGRES
+  # --------------------------------------------------------
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: grafana
+      POSTGRES_PASSWORD: grafana
+      POSTGRES_DB: realtime
+    ports:
+      - "5432:5432"
+
+  # --------------------------------------------------------
+  # GRAFANA
+  # --------------------------------------------------------
+  grafana:
+    image: grafana/grafana:10.4.1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+      
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+
+
