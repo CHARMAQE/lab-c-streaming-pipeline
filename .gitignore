@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+VENV/
+
+# Spark Checkpoints (IMPORTANT!)
+chk/
+data/checkpoints/
+*.log
+metastore_db/
+derby.log
+spark-warehouse/
+
+# Docker
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ivy/Maven
+.ivy2/
+.m2/
+
+# Grafana
+grafana/data/
+
+# Loki
+loki/data/
+
+# LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+*.out
+
+# Personal documents
+*.pdf
+
+# Lab report images (optional - remove if you want to include them)
+screenshots/
+*.png
+*.jpg

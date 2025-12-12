@@ -22,11 +22,6 @@ Orders Producer → Kafka → Spark Streaming → Loki → Grafana
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- Docker & Docker Compose
-- Python 3.8+
-- 8GB RAM minimum
-
 ### 1. Start Infrastructure
 
 ```bash
@@ -195,12 +190,7 @@ Remove volumes:
 docker compose down -v
 ```
 
-## 📝 License
-
-This project is for educational purposes (Big Data Lab C).
-
 ## 👥 Author
 
 **Hamza Charmaqe**  
-Academic Year 2024-2025
-```
+Academic Year 2025-2026
